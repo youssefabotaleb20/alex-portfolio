@@ -1,128 +1,63 @@
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import Magnetic from './Magnetic'
-import { SectionLabel, SplitText, FadeUp } from './Reveal'
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { Motif, TileBorder } from '../art/Motif'
 
-function Field({ label, as = 'input', ...props }) {
-  const [focus, setFocus] = useState(false)
-  const [val, setVal] = useState('')
-  const Tag = as
-  const up = focus || val
+function Field({ label, as: Tag = 'input', ...props }) {
   return (
-    <label className="relative block">
-      <motion.span
-        animate={{ y: up ? -26 : 0, scale: up ? 0.8 : 1, color: focus ? '#c6ff3d' : 'rgba(255,255,255,.5)' }}
-        className="pointer-events-none absolute left-0 top-4 origin-left font-mono"
-      >
-        {label}
-      </motion.span>
-      <Tag
-        {...props}
-        value={val}
-        onChange={(e) => setVal(e.target.value)}
-        onFocus={() => setFocus(true)}
-        onBlur={() => setFocus(false)}
-        className="w-full resize-none border-b border-white/20 bg-transparent pb-3 pt-4 text-lg outline-none"
-      />
-      <motion.span animate={{ scaleX: focus ? 1 : 0 }} className="absolute bottom-0 left-0 h-0.5 w-full origin-left bg-acid" />
+    <label className="block">
+      <span className="mb-2 block font-semibold">{label}</span>
+      <Tag {...props} required className="block w-full resize-y border-2 border-transparent bg-glaze px-4 py-3 text-lg text-night outline-none focus:border-lemon" />
     </label>
   )
 }
 
-const burst = Array.from({ length: 18 }, (_, i) => i)
-const socials = [
-  // Alex Rivera is a fictional template persona: these point to the template's author.
-  { l: 'GitHub', href: 'https://github.com/youssefabotaleb20' },
-  { l: 'LinkedIn', href: 'https://www.linkedin.com/in/youssef-abotaleb-996a7528a' },
-  { l: 'Template author', href: 'https://youssefabotaleb20.github.io/Portfolio/' },
-]
+/** The message is folded into four tiles that turn into a rosette. */
+function Done({ name, onAgain }) {
+  const ref = useRef(null)
+  useEffect(() => { ref.current.focus({ preventScroll: true }) }, [])
+  return (
+    <div>
+      <div className="grid w-44 grid-cols-2 md:w-60" aria-hidden="true">
+        {[0, 1, 3, 2].map((turns, i) => (
+          <motion.div key={turns} initial={{ rotate: -180, scale: 0 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 130, damping: 15, delay: i * 0.12 }}>
+            <Motif turns={turns} className="block w-full" />
+          </motion.div>
+        ))}
+      </div>
+      <h3 ref={ref} tabIndex={-1} className="mt-8 text-3xl font-bold tracking-[-0.02em] outline-none md:text-4xl">Thanks, {name}</h3>
+      <p className="mt-3 max-w-[40ch] text-lg">Alex isn't real, so your message stayed in this browser and wasn't sent to anyone.</p>
+      <button type="button" onClick={onAgain} className="link mt-4 py-2.5">Write another</button>
+    </div>
+  )
+}
 
 export default function Contact() {
-  const [sent, setSent] = useState(false)
-  // Fields are controlled, so form.reset() can't clear them; remounting them does.
-  const [round, setRound] = useState(0)
+  const [name, setName] = useState(null)
   const submit = (e) => {
     e.preventDefault()
-    setSent(true)
-    setRound((r) => r + 1)
-    setTimeout(() => setSent(false), 3500)
+    setName(new FormData(e.currentTarget).get('name').trim() || 'you')
   }
-
   return (
-    <section id="contact" className="relative overflow-hidden px-6 py-32 md:py-48">
-      <motion.div
-        className="absolute -right-40 top-20 h-[500px] w-[500px] rounded-full bg-violet/30 blur-[120px]"
-        animate={{ x: [0, -80, 0], y: [0, 60, 0] }}
-        transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <motion.div
-        className="absolute -left-40 bottom-20 h-[400px] w-[400px] rounded-full bg-acid/20 blur-[120px]"
-        animate={{ x: [0, 80, 0], y: [0, -40, 0] }}
-        transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <div className="relative mx-auto grid max-w-7xl gap-20 md:grid-cols-2">
+    <section id="contact" className="on-cobalt mt-28 bg-cobalt text-glaze md:mt-44">
+      <TileBorder />
+      <div className="wrap grid gap-12 py-20 md:grid-cols-2 md:gap-20 md:py-32">
         <div>
-          <SectionLabel index="05">Contact</SectionLabel>
-          <h2 className="font-display text-[10vw] font-extrabold leading-[0.9] md:text-[4.6vw] xl:text-6xl">
-            <SplitText text="Let's build" /><br /><SplitText text="something" delay={0.2} /><br />
-            <SplitText text="wild." delay={0.4} className="gradient-text" />
-          </h2>
-          <FadeUp delay={0.3}>
-            <Magnetic strength={0.2}>
-              <a href="#contact-form" className="mt-10 block font-mono text-xl text-white/80 underline decoration-acid decoration-2 underline-offset-8 hover:text-acid md:text-2xl">
-                hello@alexrivera.dev
-              </a>
-            </Magnetic>
-          </FadeUp>
-          <div className="mt-10 flex flex-wrap gap-3">
-            {socials.map((s, i) => (
-              <FadeUp key={s.l} delay={0.4 + i * 0.08}>
-                <Magnetic>
-                  <a href={s.href} target="_blank" rel="noopener noreferrer" className="block rounded-full border border-white/15 px-5 py-2.5 text-sm transition-colors hover:bg-white hover:text-ink">{s.l} ↗</a>
-                </Magnetic>
-              </FadeUp>
-            ))}
-          </div>
+          <h2>Tell me what's not working yet</h2>
+          <p className="mt-6 max-w-[40ch] text-lg text-wash md:text-xl">A slow screen, a payment flow nobody trusts, an idea on a napkin. A few sentences is enough to start.</p>
         </div>
-
-        <FadeUp delay={0.2}>
-          <form id="contact-form" onSubmit={submit} className="space-y-10 rounded-3xl border border-white/10 bg-white/[.03] p-8 backdrop-blur-xl md:p-12">
-            <Field key={`name-${round}`} label="Your name" name="name" required />
-            <Field key={`email-${round}`} label="Email" name="email" type="email" required />
-            <Field key={`msg-${round}`} label="Tell me about your project" name="msg" as="textarea" rows={4} required />
-            <div className="relative">
-              <Magnetic>
-                <motion.button
-                  whileTap={{ scale: 0.9 }}
-                  type="submit"
-                  data-cursor="send"
-                  className="relative flex h-32 w-32 items-center justify-center rounded-full bg-acid font-display text-lg font-bold text-ink"
-                >
-                  <AnimatePresence mode="wait">
-                    <motion.span key={sent ? 'y' : 'n'} initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -20, opacity: 0 }}>
-                      {sent ? 'Sent ✓' : 'Send →'}
-                    </motion.span>
-                  </AnimatePresence>
-                  <AnimatePresence>
-                    {sent && burst.map((i) => {
-                      const a = (i / burst.length) * Math.PI * 2
-                      return (
-                        <motion.span
-                          key={i}
-                          className="absolute h-2.5 w-2.5 rounded-full"
-                          style={{ background: ['#c6ff3d', '#22d3ee', '#ff4d8d', '#8b5cf6'][i % 4] }}
-                          initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
-                          animate={{ x: Math.cos(a) * 140, y: Math.sin(a) * 140, opacity: 0, scale: 0.3 }}
-                          transition={{ duration: 1, ease: 'easeOut' }}
-                        />
-                      )
-                    })}
-                  </AnimatePresence>
-                </motion.button>
-              </Magnetic>
-            </div>
-          </form>
-        </FadeUp>
+        <AnimatePresence mode="wait" initial={false}>
+          {name ? (
+            <motion.div key="done" exit={{ opacity: 0 }}><Done name={name} onAgain={() => setName(null)} /></motion.div>
+          ) : (
+            <motion.form key="form" onSubmit={submit} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.25 }} className="space-y-5">
+              <Field label="Your name" name="name" autoComplete="name" />
+              <Field label="Email" name="email" type="email" autoComplete="email" />
+              <Field label="What do you need?" name="message" as="textarea" rows={5} />
+              <button type="submit" className="btn w-full bg-lemon text-night hover:bg-glaze sm:w-auto">Send message</button>
+              <p className="text-sm text-wash">This is a demo form. Nothing you type leaves your browser.</p>
+            </motion.form>
+          )}
+        </AnimatePresence>
       </div>
     </section>
   )

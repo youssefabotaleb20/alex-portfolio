@@ -1,5 +1,5 @@
 {
-  "name": "dev-portfolio",
+  "name": "alex-portfolio",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/familjen-grotesk": "^5.3.1",
     "framer-motion": "^14.0.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
