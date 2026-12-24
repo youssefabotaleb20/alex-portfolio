@@ -1,58 +1,50 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Syne", sans-serif;
-  --font-sans: "Space Grotesk", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
-  --color-ink: #07070d;
-  --color-acid: #c6ff3d;
-  --color-violet: #8b5cf6;
-  --color-hot: #ff4d8d;
-  --color-cyan: #22d3ee;
+  --font-sans: "Familjen Grotesk Variable", sans-serif;
+  --color-glaze: #f3f7fd;
+  --color-wash: #cfdef6;
+  --color-sky: #8fb0ea;
+  --color-cobalt: #1c43b4;
+  --color-night: #12215a;
+  --color-lemon: #f6c52d;
+  --color-brick: #c2412d;
+  --color-grout: #b9c9e6;
 }
 
-html { scroll-behavior: smooth; }
-body {
-  background: var(--color-ink);
-  color: #e8e8f0;
-  font-family: var(--font-sans);
-  overflow-x: hidden;
-}
-@media (pointer: fine) {
-  body, a, button, input, textarea { cursor: none; }
-}
-::selection { background: var(--color-acid); color: var(--color-ink); }
-
-/* clip (not hidden) keeps the sticky Projects scroller working while stopping sideways page scroll */
-.grain { overflow-x: clip; }
-.grain::after {
-  content: "";
-  position: fixed; inset: -50%;
-  pointer-events: none; z-index: 60; opacity: .06;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: grain 1s steps(6) infinite;
-}
-@keyframes grain {
-  0%,100% { transform: translate(0,0) }
-  20% { transform: translate(-5%,3%) }
-  40% { transform: translate(4%,-6%) }
-  60% { transform: translate(-3%,5%) }
-  80% { transform: translate(6%,2%) }
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 4rem; }
+  body { background: var(--color-glaze); color: var(--color-night); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.55; }
+  h2 { font-size: clamp(2.6rem, 6.4vw, 5.25rem); font-weight: 700; line-height: 0.98; letter-spacing: -0.035em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button { cursor: pointer; }
+  ::selection { background: var(--color-lemon); color: var(--color-night); }
+  :focus-visible { outline: 3px solid var(--color-cobalt); outline-offset: 3px; }
+  .on-cobalt :focus-visible, .on-cobalt:focus-visible { outline-color: var(--color-lemon); }
 }
 
-.text-stroke {
-  -webkit-text-stroke: 1.5px rgba(232,232,240,.5);
-  color: transparent;
+@layer components {
+  .wrap { width: 100%; max-width: 84rem; margin-inline: auto; padding-inline: 1.25rem; }
+  .btn { display: inline-flex; min-height: 3rem; align-items: center; justify-content: center; padding: 0.5rem 1.4rem; font-weight: 600; transition: background-color 0.2s, color 0.2s; }
+  .link { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; text-decoration-color: var(--color-sky); transition: text-decoration-color 0.2s; }
+  .link:hover { text-decoration-color: currentColor; }
 }
-.gradient-text {
-  background: linear-gradient(90deg, var(--color-acid), var(--color-cyan), var(--color-violet), var(--color-hot), var(--color-acid));
-  background-size: 300% 100%;
-  -webkit-background-clip: text; background-clip: text;
-  color: transparent;
-  animation: shift 6s linear infinite;
-}
-@keyframes shift { to { background-position: 300% 0; } }
+@media (min-width: 48rem) { .wrap { padding-inline: 2.5rem; } }
+
+/* Tools: a tile that turns over */
+.flip { perspective: 700px; }
+.flip-in { transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.3, 0.9, 0.3, 1); }
+.flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip[aria-pressed="true"] .flip-in { transform: rotateY(180deg); }
+
+/* Lisbon panel */
+.river path { animation: drift 7s linear infinite; }
+.river path:nth-child(even) { animation-duration: 11s; animation-direction: reverse; }
+@keyframes drift { to { transform: translateX(80px); } }
+
+dialog.notice::backdrop { background: rgb(18 33 90 / 0.6); }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

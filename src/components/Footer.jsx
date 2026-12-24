@@ -1,25 +1,20 @@
-import { motion } from 'framer-motion'
+import { GITHUB_URL, LINKEDIN_URL, PORTFOLIO_URL } from '../lib/palette'
+
+const out = { target: '_blank', rel: 'noopener noreferrer', className: 'link inline-block py-2.5' }
 
 export default function Footer() {
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 px-6 pb-8 pt-20">
-      <motion.div
-        initial={{ y: '60%' }}
-        whileInView={{ y: '0%' }}
-        viewport={{ once: true }}
-        transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-        className="select-none text-center font-display text-[19vw] font-extrabold leading-none tracking-tighter"
-      >
-        {'RIVERA'.split('').map((c, i) => (
-          <motion.span key={i} className="inline-block text-stroke" whileHover={{ y: -30, color: '#c6ff3d', WebkitTextStroke: '0px', transition: { type: 'spring', stiffness: 400 } }}>
-            {c}
-          </motion.span>
-        ))}
-      </motion.div>
-      <div className="mx-auto mt-8 flex max-w-7xl flex-col items-center justify-between gap-4 font-mono text-xs text-white/40 md:flex-row">
-        <span>© 2026 Alex Rivera — demo portfolio by <a href="https://youssefabotaleb20.github.io/Portfolio/" target="_blank" rel="noopener noreferrer" className="underline hover:text-acid">Youssef Abotaleb ↗</a></span>
-        <span>Built with React, Tailwind & Framer Motion · Photos: Unsplash</span>
-        <a href="#top" className="hover:text-acid">Back to top ↑</a>
+    <footer className="on-cobalt bg-night text-glaze">
+      <div className="wrap grid gap-8 py-12 md:grid-cols-[1fr_auto] md:items-end md:py-16">
+        <div>
+          <p className="max-w-[46ch] text-lg">This is a portfolio project. Alex Rivera, the companies and the numbers are invented. The site was designed and built by Youssef Abotaleb.</p>
+          <ul className="mt-3 flex flex-wrap gap-x-7">
+            <li><a href={PORTFOLIO_URL} {...out}>Youssef's portfolio</a></li>
+            <li><a href={GITHUB_URL} {...out}>GitHub</a></li>
+            <li><a href={LINKEDIN_URL} {...out}>LinkedIn</a></li>
+          </ul>
+        </div>
+        <a href="#top" className="link justify-self-start py-2.5">Back to top</a>
       </div>
     </footer>
   )

@@ -1,82 +1,38 @@
 import { useEffect, useState } from 'react'
-import { motion, useScroll, useMotionValueEvent, useSpring } from 'framer-motion'
-import Magnetic from './Magnetic'
+import { motion } from 'framer-motion'
+import { Motif } from '../art/Motif'
 
-const links = ['about', 'skills', 'work', 'experience', 'contact']
+const links = [['work', 'Work'], ['about', 'About'], ['tools', 'Tools'], ['experience', 'Experience'], ['contact', 'Contact']]
 
 export default function Nav() {
-  const { scrollY, scrollYProgress } = useScroll()
-  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 25 })
-  const [hidden, setHidden] = useState(false)
   const [active, setActive] = useState('')
-  const [open, setOpen] = useState(false)
-
-  useMotionValueEvent(scrollY, 'change', (v) => {
-    const prev = scrollY.getPrevious() ?? 0
-    setHidden(v > prev && v > 200 && !open)
-  })
-
   useEffect(() => {
-    const obs = new IntersectionObserver(
+    const seen = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
-      { rootMargin: '-45% 0px -50% 0px' }
+      { rootMargin: '-45% 0px -50% 0px' },
     )
-    links.forEach((id) => { const el = document.getElementById(id); el && obs.observe(el) })
-    return () => obs.disconnect()
+    ;['top', ...links.map(([id]) => id)].forEach((id) => seen.observe(document.getElementById(id)))
+    return () => seen.disconnect()
   }, [])
 
   return (
-    <>
-      <motion.div style={{ scaleX: progress }} className="fixed left-0 right-0 top-0 z-[70] h-1 origin-left bg-gradient-to-r from-acid via-cyan to-hot" />
-      <motion.nav
-        animate={{ y: hidden && !open ? -110 : 0 }}
-        transition={{ duration: 0.4, ease: 'easeInOut' }}
-        className="fixed left-0 right-0 top-4 z-50 mx-auto flex w-[min(1100px,calc(100%-2rem))] items-center justify-between rounded-full border border-white/10 bg-ink/60 px-5 py-3 backdrop-blur-xl"
-      >
-        <Magnetic>
-          <a href="#top" className="font-display text-xl font-extrabold tracking-tight">
-            AR<span className="text-acid">.</span>
-          </a>
-        </Magnetic>
-        <ul className="hidden gap-1 md:flex">
-          {links.map((l) => (
-            <li key={l} className="relative">
-              <Magnetic strength={0.25}>
-                <a href={`#${l}`} className={`relative z-10 block rounded-full px-4 py-2 text-sm capitalize transition-colors ${active === l ? 'text-ink' : 'text-white/70 hover:text-white'}`}>
-                  {active === l && (
-                    <motion.span layoutId="pill" className="absolute inset-0 -z-10 rounded-full bg-acid" transition={{ type: 'spring', stiffness: 400, damping: 30 }} />
-                  )}
-                  {l}
-                </a>
-              </Magnetic>
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-grout bg-glaze">
+      <nav aria-label="Main" className="wrap flex h-16 items-center justify-between gap-3">
+        <a href="#top" aria-label="Alex Rivera, back to top" className="group flex items-center gap-3 text-lg font-bold tracking-[-0.02em]">
+          <span className="block size-9 overflow-hidden transition-transform duration-500 group-hover:rotate-90"><Motif className="block" /></span>
+          <span className="hidden sm:block">Alex Rivera</span>
+        </a>
+        <ul className="flex text-[0.9rem] font-semibold sm:gap-2 sm:text-base">
+          {links.map(([id, label]) => (
+            <li key={id}>
+              <a href={`#${id}`} aria-current={active === id ? 'location' : undefined} className="relative flex h-16 items-center px-[clamp(0.3rem,1.6vw,0.8rem)]">
+                {label}
+                {active === id && <motion.span layoutId="here" className="absolute inset-x-1 bottom-0 h-1.5 bg-lemon" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+              </a>
             </li>
           ))}
         </ul>
-        <button onClick={() => setOpen(!open)} className="flex flex-col gap-1.5 p-2 md:hidden" aria-label="Menu">
-          <motion.span animate={{ rotate: open ? 45 : 0, y: open ? 8 : 0 }} className="block h-0.5 w-6 bg-white" />
-          <motion.span animate={{ opacity: open ? 0 : 1 }} className="block h-0.5 w-6 bg-white" />
-          <motion.span animate={{ rotate: open ? -45 : 0, y: open ? -8 : 0 }} className="block h-0.5 w-6 bg-white" />
-        </button>
-      </motion.nav>
-      <motion.div
-        initial={false}
-        animate={{ clipPath: open ? 'circle(150% at 90% 5%)' : 'circle(0% at 90% 5%)' }}
-        transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
-        className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-6 bg-acid md:hidden"
-      >
-        {links.map((l, i) => (
-          <motion.a
-            key={l}
-            href={`#${l}`}
-            onClick={() => setOpen(false)}
-            animate={{ y: open ? 0 : 40, opacity: open ? 1 : 0 }}
-            transition={{ delay: open ? 0.2 + i * 0.06 : 0 }}
-            className="font-display text-[10vw] font-extrabold capitalize text-ink sm:text-5xl"
-          >
-            {l}
-          </motion.a>
-        ))}
-      </motion.div>
-    </>
+      </nav>
+    </header>
   )
 }
